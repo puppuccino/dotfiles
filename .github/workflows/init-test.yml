@@ -10,6 +10,7 @@ on:
       - "nvim/**"
       - "vim/**"
       - "zsh/**"
+      - "git/**"
       - "make_link.sh"
       - "tests/**"
   push:
@@ -19,6 +20,7 @@ on:
       - "nvim/**"
       - "vim/**"
       - "zsh/**"
+      - "git/**"
       - "make_link.sh"
       - "tests/**"
 
