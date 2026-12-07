@@ -41,4 +41,4 @@ jobs:
         run: ./make_link.sh
 
       - name: load zshrc
-        run: zsh -c 'source ~/.zshrc && prompt -l | grep -qw pure'
+        run: zsh -c 'source ./zsh/zshrc && prompt -l | grep -qw pure'
