@@ -1,2 +1,38 @@
 # dotfiles
 ![init script test](https://github.com/puppuccino/dotfiles/workflows/init%20script%20test/badge.svg)
+
+## セットアップ
+
+Ubuntu/Debian と macOS (Homebrew) を想定しています。
+
+### 1. リポジトリを取得
+
+`make_link.sh` は `~/dotfiles` にあることを前提にしています。
+
+```sh
+git clone https://github.com/puppuccino/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+```
+
+### 2. 前提ツールをインストール
+
+```sh
+./init/install_zsh.sh     # zsh 本体 (apt / brew)
+./init/install_pure.sh    # pure プロンプトを ~/.zsh/pure に clone (再実行で更新)
+./init/install_neovim.sh  # neovim (apt)
+./init/install_rust.sh    # rustup
+```
+
+`zshrc` は `~/.zsh/pure` を `fpath` に追加して pure を読み込みます。pure が未導入でもエラーにはならず、zsh 標準のプロンプトになります。Homebrew で `brew install pure` した場合もそのまま読み込まれます。
+
+### 3. 設定ファイルをリンク
+
+```sh
+./make_link.sh
+```
+
+### 4. ログインシェルを zsh にする
+
+```sh
+chsh -s "$(command -v zsh)"
+```

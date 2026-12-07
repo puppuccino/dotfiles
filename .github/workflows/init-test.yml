@@ -18,6 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: install_zsh
+        working-directory: ./init/
+        run: ./install_zsh.sh
+
+      - name: install_pure
+        working-directory: ./init/
+        run: ./install_pure.sh
+
       - name: install_neovim
         working-directory: ./init/
         # インストールするものが増えてきたらこっちにする
@@ -31,3 +39,6 @@ jobs:
       - name: link
         working-directory: ./
         run: ./make_link.sh
+
+      - name: load zshrc
+        run: zsh -c 'source ~/.zshrc && prompt -l | grep -qw pure'

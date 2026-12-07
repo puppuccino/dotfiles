@@ -1,4 +1,10 @@
-autoload -Uz promptinit; promptinit; prompt pure
+# pure prompt (init/install_pure.sh で ~/.zsh/pure にインストール)
+fpath+=($HOME/.zsh/pure)
+autoload -Uz promptinit; promptinit
+# pure が未導入でもエラーにならないようにする
+_pure_setup=( ${^fpath}/prompt_pure_setup(N) )
+(( $#_pure_setup )) && prompt pure
+unset _pure_setup
 autoload -Uz compinit; compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 autoload -Uz colors; colors
