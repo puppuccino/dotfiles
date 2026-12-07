@@ -21,7 +21,7 @@ check_links() {
         [ -L "${dst}" ] || fail "${dst} がシンボリックリンクではない"
         [ "$(readlink "${dst}")" = "${src}" ] || fail "${dst} -> $(readlink "${dst}") (期待値: ${src})"
     done
-    [ ! -e "${HOME}/.config/nvim/nvim" ] || fail "~/.config/nvim/nvim が存在する"
+    [ ! -e "${HOME}/.config/nvim/nvim" ] || fail "${HOME}/.config/nvim/nvim が存在する"
 }
 
 echo "== 1回目: 既存ファイルあり(.zshrc)、旧スクリプトの nvim リンクあり"
