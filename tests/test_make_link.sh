@@ -15,7 +15,8 @@ check_links() {
         ".vimrc:vim/vimrc" \
         ".config/nvim/init.lua:nvim/init.lua" \
         ".zprofile:zsh/zprofile" \
-        ".zshrc:zsh/zshrc"; do
+        ".zshrc:zsh/zshrc" \
+        ".gitconfig:git/gitconfig"; do
         dst="${HOME}/${pair%%:*}"
         src="${DOTFILES}/${pair#*:}"
         [ -L "${dst}" ] || fail "${dst} がシンボリックリンクではない"
