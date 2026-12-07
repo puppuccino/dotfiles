@@ -1,22 +1,26 @@
+# make_link.sh が ~/.gitconfig から [include] で読み込む共通設定。
+# ~/.gitconfig は各マシンの実ファイルなので、user.name などの個人設定は
+# `git config --global ...` でそちらに書けばこのリポジトリは汚れない。
 [core]
-	quotepath = false; 日本語文字化け回避
-	editor = vim; neovimでもいいかもしれんけど一応
+	quotepath = false ; 日本語文字化け回避
+	editor = vim ; neovimでもいいかもしれんけど一応
 [rebase]
 	autostash = true
 [alias]
-    lol = log --graph --decorate --pretty=oneline --all --abbrev-commit
-    co = checkout
-    cob = checkout -b
-    ss = status
-    cm = commit
-    log1 = log -1
-    log2 = log -2
-    log3 = log -3
+	lol = log --graph --decorate --pretty=oneline --all --abbrev-commit
+	co = checkout
+	cob = checkout -b
+	ss = status
+	cm = commit
+	log1 = log -1
+	log2 = log -2
+	log3 = log -3
+# code コマンドが PATH に必要 (macOS は VS Code の「Shell Command: Install 'code' command in PATH」)
 [diff]
-    tool = vscode
+	tool = vscode
 [difftool "vscode"]
-    cmd = code --wait --diff $LOCAL $REMOTE
+	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
 [merge]
-    tool = vscode
+	tool = vscode
 [mergetool "vscode"]
-    cmd = code --wait --merge $REMOTE $LOCAL $BASE $MERGED
+	cmd = code --wait --merge \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\"

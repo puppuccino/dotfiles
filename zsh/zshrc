@@ -7,7 +7,6 @@ _pure_setup=( ${^fpath}/prompt_pure_setup(N) )
 unset _pure_setup
 autoload -Uz compinit; compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
-autoload -Uz colors; colors
 zstyle ':completion:*' list-colors "${LS_COLORS}" # 補完候補に色付け
 zstyle ':completion:*' menu select # 補完候補を矢印で選択できる
 setopt correct
@@ -18,6 +17,17 @@ setopt nobeep
 setopt markdirs
 setopt no_autoremoveslash
 
+# 履歴 (Linux では HISTFILE/SAVEHIST が未設定だと履歴が保存されない)
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt share_history
+setopt hist_ignore_dups
+
+# vi キーバインド。対話シェルで効くよう zprofile ではなくここに置く
+bindkey -v
+bindkey "jj" vi-cmd-mode
+
 alias -g L='|less'
 alias -g G='|grep'
 alias ls='ls --color=auto'
@@ -27,6 +37,6 @@ alias la='ls -a --color=auto'
 # rust path
 path+=$HOME/.cargo/bin/
 
-if type "git" >/dev/null; then
+if (( $+commands[git] )); then
     alias gs='git status'
 fi

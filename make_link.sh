@@ -35,6 +35,38 @@ link() {
     echo "[LINK]   ${dst} -> ${src}"
 }
 
+# ~/.gitconfig はリンクせず、各マシンの実ファイルから git/gitconfig を [include] する。
+# リンクにすると `git config --global` の書き込みがリポジトリ内のファイルに入ってしまうため。
+setup_gitconfig() {
+    local src="${DOTFILES}/git/gitconfig"
+    local dst="${HOME}/.gitconfig"
+
+    # 旧方式のリンク(リポジトリの gitconfig を指すもの)は外す。それ以外のリンクは退避する
+    if [ -L "${dst}" ]; then
+        if [ -e "${dst}" ] && [ "$(realpath "${dst}")" = "$(realpath "${src}")" ]; then
+            rm "${dst}"
+            echo "[UNLINK] ${dst}"
+        else
+            mkdir -p "${BACKUP_DIR}"
+            mv "${dst}" "${BACKUP_DIR}/"
+            echo "[BACKUP] ${dst} -> ${BACKUP_DIR}/"
+        fi
+    fi
+
+    if [ -f "${dst}" ] && git config -f "${dst}" --get-all include.path | grep -qxF "${src}"; then
+        echo "[SKIP]   ${dst}"
+        return
+    fi
+
+    # 先頭に include を置き、後ろに書いたマシンごとの設定で上書きできるようにする
+    local tmp
+    tmp="$(mktemp)"
+    printf '[include]\n\tpath = %s\n' "${src}" > "${tmp}"
+    if [ -f "${dst}" ]; then cat "${dst}" >> "${tmp}"; fi
+    mv "${tmp}" "${dst}"
+    echo "[INCLUDE] ${dst} <- ${src}"
+}
+
 # 旧スクリプトが作ってしまった ~/.config/nvim/nvim を掃除する
 old_nvim_link="${HOME}/.config/nvim/nvim"
 if [ -L "${old_nvim_link}" ] && [ "$(realpath "${old_nvim_link}")" = "${DOTFILES}/nvim" ]; then
@@ -46,4 +78,4 @@ link vim/vimrc     "${HOME}/.vimrc"
 link nvim/init.lua "${HOME}/.config/nvim/init.lua"
 link zsh/zprofile  "${HOME}/.zprofile"
 link zsh/zshrc     "${HOME}/.zshrc"
-link git/gitconfig "${HOME}/.gitconfig"
+setup_gitconfig
