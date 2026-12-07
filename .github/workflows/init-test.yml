@@ -4,7 +4,7 @@ name: "init script test"
 on:
   workflow_dispatch:
   pull_request:
-    paths:
+    paths: &paths
       - ".github/workflows/init-test.yml"
       - "init/**"
       - "nvim/**"
@@ -13,20 +13,18 @@ on:
       - "git/**"
       - "make_link.sh"
       - "tests/**"
+  # PR のブランチで push と pull_request の二重実行にならないよう、push は master のみ
   push:
-    paths:
-      - ".github/workflows/init-test.yml"
-      - "init/**"
-      - "nvim/**"
-      - "vim/**"
-      - "zsh/**"
-      - "git/**"
-      - "make_link.sh"
-      - "tests/**"
+    branches: [master]
+    paths: *paths
 
 jobs:
   init-test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -48,8 +46,12 @@ jobs:
         working-directory: ./init/
         run: ./install_rust.sh
 
+      - name: install shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: command -v shellcheck || brew install shellcheck
+
       - name: shellcheck
-        run: shellcheck make_link.sh tests/*.sh
+        run: shellcheck make_link.sh tests/*.sh init/*.sh
 
       # 一時的な HOME で make_link.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
       - name: test_make_link
@@ -57,3 +59,16 @@ jobs:
 
       - name: load zshrc
         run: zsh -c 'source ./zsh/zshrc && prompt -l | grep -qw pure'
+
+      # 設定ファイルにエラーがあれば失敗させる
+      - name: check gitconfig
+        run: git config -f git/gitconfig --list
+
+      - name: check vimrc
+        run: vim -Nu vim/vimrc -es -c 'qa!' </dev/null
+
+      - name: check nvim init.lua
+        run: |
+          out="$(nvim --headless -u nvim/init.lua +qa 2>&1)"
+          echo "${out}"
+          [ -z "${out}" ]
