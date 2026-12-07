@@ -31,6 +31,8 @@ cd ~/dotfiles
 
 何度実行しても同じ結果になります。既存のファイルは `~/.dotfiles_backup/<日時>/` に退避してからリンクします。
 
+`~/.gitconfig` だけはリンクせず、先頭に `git/gitconfig` を `[include]` した実ファイルにします(既存の設定は残ります)。`user.name` や `user.email` などマシンごとの設定は `git config --global` でそのまま書けば `~/.gitconfig` に入り、このリポジトリは変更されません。
+
 ### 4. ログインシェルを zsh にする
 
 ```sh
