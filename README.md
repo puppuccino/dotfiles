@@ -1,5 +1,5 @@
 # dotfiles
-![init script test](https://github.com/puppuccino/dotfiles/workflows/init%20script%20test/badge.svg)
+![init script test](https://github.com/puppuccino/dotfiles/actions/workflows/init-test.yml/badge.svg)
 
 ## セットアップ
 
@@ -17,7 +17,7 @@ cd ~/dotfiles
 ```sh
 ./init/install_zsh.sh     # zsh 本体 (apt / brew)
 ./init/install_pure.sh    # pure プロンプトを ~/.zsh/pure に clone (再実行で更新)
-./init/install_neovim.sh  # neovim (apt)
+./init/install_neovim.sh  # neovim (apt / brew)
 ./init/install_rust.sh    # rustup
 ```
 
