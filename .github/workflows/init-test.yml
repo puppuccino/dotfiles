@@ -3,6 +3,15 @@ name: "init script test"
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/init-test.yml"
+      - "init/**"
+      - "nvim/**"
+      - "vim/**"
+      - "zsh/**"
+      - "make_link.sh"
+      - "tests/**"
   push:
     paths:
       - ".github/workflows/init-test.yml"
@@ -11,12 +20,13 @@ on:
       - "vim/**"
       - "zsh/**"
       - "make_link.sh"
+      - "tests/**"
 
 jobs:
   init-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: install_zsh
         working-directory: ./init/
@@ -36,9 +46,12 @@ jobs:
         working-directory: ./init/
         run: ./install_rust.sh
 
-      - name: link
-        working-directory: ./
-        run: ./make_link.sh
+      - name: shellcheck
+        run: shellcheck make_link.sh tests/*.sh
+
+      # 一時的な HOME で make_link.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
+      - name: test_make_link
+        run: ./tests/test_make_link.sh
 
       - name: load zshrc
         run: zsh -c 'source ./zsh/zshrc && prompt -l | grep -qw pure'

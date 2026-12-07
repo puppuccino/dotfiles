@@ -1,36 +1,48 @@
 #!/bin/bash
-set -x
-set -e
-set -o pipefail
-set -u
+# dotfiles のシンボリックリンクを作成する。何度実行しても同じ結果になる。
+#   - 既に正しいリンクがあれば何もしない
+#   - 別のファイルやリンクがあれば ~/.dotfiles_backup/<日時>/ に退避してからリンクする
+set -euo pipefail
 
-# vim
-if [ -e ~/.vimrc ]; then
-    echo "[ERROR] .vimrc already exists."
-    exit 1
-else
-    ln -s ~/dotfiles/vim/vimrc ~/.vimrc
+# このスクリプトが置かれている場所を dotfiles のルートとする(~/dotfiles 以外に clone しても動く)
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+BACKUP_DIR="${HOME}/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
+
+link() {
+    local src="${DOTFILES}/$1"
+    local dst="$2"
+
+    if [ ! -e "${src}" ]; then
+        echo "[ERROR] ${src} が見つかりません" >&2
+        exit 1
+    fi
+
+    # 実体が同じなら何もしない(正しいリンク済み、または親ディレクトリごとリンク済み)
+    if [ -e "${dst}" ] && [ "$(realpath "${dst}")" = "$(realpath "${src}")" ]; then
+        echo "[SKIP]   ${dst}"
+        return
+    fi
+
+    # 既存のファイル・ディレクトリ・壊れたリンクは退避する
+    if [ -e "${dst}" ] || [ -L "${dst}" ]; then
+        mkdir -p "${BACKUP_DIR}"
+        mv "${dst}" "${BACKUP_DIR}/"
+        echo "[BACKUP] ${dst} -> ${BACKUP_DIR}/"
+    fi
+
+    mkdir -p "$(dirname "${dst}")"
+    ln -s "${src}" "${dst}"
+    echo "[LINK]   ${dst} -> ${src}"
+}
+
+# 旧スクリプトが作ってしまった ~/.config/nvim/nvim を掃除する
+old_nvim_link="${HOME}/.config/nvim/nvim"
+if [ -L "${old_nvim_link}" ] && [ "$(realpath "${old_nvim_link}")" = "${DOTFILES}/nvim" ]; then
+    rm "${old_nvim_link}"
+    echo "[CLEAN]  ${old_nvim_link}"
 fi
 
-# neovim
-mkdir -p ~/.config/nvim/
-if [ -e ~/.config/nvim/init.lua ]; then
-    echo "[ERROR] .config/nvim/init.lua already exists."
-    exit 1
-else
-    ln -s ~/dotfiles/nvim/ ~/.config/nvim/
-fi
-
-# zsh
-if [ -e ~/.zprofile ]; then
-    echo "[ERROR] .zprofile already exists."
-    exit 1
-else
-    ln -s ~/dotfiles/zsh/zprofile ~/.zprofile 
-fi
-if [ -e .zshrc ]; then
-    echo "[ERROR] .zshrc already exists."
-    exit 1
-else
-    ln -s ~/dotfiles/zsh/zshrc ~/.zshrc 
-fi
+link vim/vimrc     "${HOME}/.vimrc"
+link nvim/init.lua "${HOME}/.config/nvim/init.lua"
+link zsh/zprofile  "${HOME}/.zprofile"
+link zsh/zshrc     "${HOME}/.zshrc"

@@ -7,8 +7,6 @@ Ubuntu/Debian と macOS (Homebrew) を想定しています。
 
 ### 1. リポジトリを取得
 
-`make_link.sh` は `~/dotfiles` にあることを前提にしています。
-
 ```sh
 git clone https://github.com/puppuccino/dotfiles.git ~/dotfiles
 cd ~/dotfiles
@@ -30,6 +28,8 @@ cd ~/dotfiles
 ```sh
 ./make_link.sh
 ```
+
+何度実行しても同じ結果になります。既存のファイルは `~/.dotfiles_backup/<日時>/` に退避してからリンクします。
 
 ### 4. ログインシェルを zsh にする
 
