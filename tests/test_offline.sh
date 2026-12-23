@@ -36,9 +36,9 @@ output="$(zsh -d -ic 'print -r -- "${functions_source[prompt_pure_setup]} $PROMP
 
 echo "== git がなくても make_link.sh が成功し、何度実行しても変わらないこと"
 mkdir "${tmp}/bin"
-for cmd in bash cat date dirname grep ln mkdir mktemp mv realpath rm uname; do
-    ln -s "$(command -v "${cmd}")" "${tmp}/bin/${cmd}"
-done
+# 標準のコマンドは揃っていて git だけがない PATH を作る
+ln -sf /bin/* /usr/bin/* "${tmp}/bin/"
+rm -f "${tmp}/bin/git"
 export HOME="${tmp}/home_without_git"
 mkdir "${HOME}"
 PATH="${tmp}/bin" bash "${root}/make_link.sh"
