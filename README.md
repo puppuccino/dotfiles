@@ -36,6 +36,18 @@ cd ~/dotfiles
 
 `~/.gitconfig` だけはリンクせず、先頭に `git/gitconfig` を `[include]` した実ファイルにします(既存の設定は残ります)。`user.name` や `user.email` などマシンごとの設定は `git config --global` でそのまま書けば `~/.gitconfig` に入り、このリポジトリは変更されません。
 
+#### このマシンだけの zsh 設定
+
+EDA ツールの PATH やライセンスサーバーなど、そのマシンだけの設定は `~/.zshrc.local` に書きます。`zshrc` の最後に読み込むので、共通の設定も上書きできます。リポジトリの外のファイルなので、dotfiles を更新しても消えません。なくても問題ありません。
+
+```sh
+# ~/.zshrc.local の例
+export LM_LICENSE_FILE=27000@license-server
+path=(/opt/eda/bin $path)
+```
+
+dotfiles を入れる前に `~/.zshrc` や `~/.zprofile` に書いていた設定は、退避先の `~/.dotfiles_backup/<日時>/` から必要な行だけを `~/.zshrc.local` に移してください。
+
 #### 2 画面 diff
 
 `git dt` で、変更のあったファイルをまとめて 1 つの vim に開き、左右 2 画面で比べます (1 ファイル 1 タブ)。引数は `git diff` と同じです (`git dt --cached`、`git dt HEAD~1` など)。
@@ -67,7 +79,8 @@ chsh -s "$(command -v zsh)"
    bash ~/dotfiles/make_link.sh
    ```
 
-3. ログインシェルを `chsh` で変えられない場合は、bash なら `~/.bash_profile` の最後に次を書くと zsh に切り替わります。
+3. その環境の `~/.zshrc` や `~/.zprofile` に EDA ツールなどの設定があった場合は、`~/.zshrc.local` に移します ([このマシンだけの zsh 設定](#このマシンだけの-zsh-設定))。
+4. ログインシェルを `chsh` で変えられない場合は、bash なら `~/.bash_profile` の最後に次を書くと zsh に切り替わります。
 
    ```sh
    if [[ $- == *i* ]] && command -v zsh >/dev/null; then
