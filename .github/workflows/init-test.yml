@@ -18,6 +18,14 @@ on:
     branches: [master]
     paths: *paths
 
+permissions:
+  contents: read
+
+# 同じ PR・ブランチに新しい push があれば、実行中の古い CI を止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   init-test:
     strategy:
@@ -26,7 +34,9 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: install_zsh
         working-directory: ./init/
@@ -50,11 +60,9 @@ jobs:
         working-directory: ./init/
         run: ./install_rust.sh
 
-      - name: install shellcheck (macOS)
-        if: runner.os == 'macOS'
-        run: command -v shellcheck || brew install shellcheck
-
+      # 結果は OS に依存しないので Linux のみ。brew の最新版だと、新しい警告で変更と無関係に落ちることがある
       - name: shellcheck
+        if: runner.os == 'Linux'
         run: shellcheck make_link.sh tests/*.sh init/*.sh
 
       # 一時的な HOME で make_link.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
