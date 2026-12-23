@@ -1,5 +1,5 @@
 #!/bin/bash
-# git dt / git difftool が vim の左右2画面で開くこと、vim が使えなければ diff で表示することを検証する。
+# git dt / git difftool が vim の左右2画面で、git mergetool が3列で開くこと、vim が使えなければ diff で表示することを検証する。
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -68,12 +68,31 @@ echo "== git difftool: 1ファイルずつ左右2画面で開くこと"
 PATH="${tmp}/bin:${PATH}" git difftool -- "sub dir" 追加.txt
 expect $'old|new\n|added'
 
+echo "== git mergetool: 3列で開き、中央の結果の列の最初の競合から始まること"
+git add -A
+git commit -qm theirs
+git checkout -qb ours HEAD~1
+echo ours > .hidden
+git commit -qam ours
+if git merge -q - >/dev/null 2>&1; then fail "競合しなかった"; fi
+cat > "${HOME}/check.vim" <<'EOF'
+call writefile([winnr('$') . ' ' . winnr() . ' ' . getline('.')], $OUT)
+diffget RE
+wqa
+EOF
+PATH="${tmp}/bin:${PATH}" git mergetool >/dev/null
+expect "3 2 <<<<<<< HEAD"
+[ "$(cat .hidden)" = edited ] || fail "相手の変更を取り込めていない: $(cat .hidden)"
+[ -z "$(git ls-files -u)" ] || fail "競合が解消済みになっていない"
+git commit -qm merged
+echo changed > .hidden
+
 echo "== vim に diff 機能がなければ diff コマンドで左右に表示すること"
 cat > "${tmp}/bin/vim" <<'EOF'
 #!/bin/sh
 echo "-diff"
 EOF
 output="$(PATH="${tmp}/bin:${PATH}" git dt)"
-grep -Eq '^old +\| +new$' <<< "${output}" || fail "左右に表示されていない: ${output}"
+grep -Eq '^edited +\| +changed$' <<< "${output}" || fail "左右に表示されていない: ${output}"
 
 echo "[OK] すべてのテストに成功"

@@ -31,8 +31,13 @@
 	else \
 		diff -rNty -W \"$(tput cols)\" \"$LOCAL\" \"$REMOTE\" | less; \
 	fi"
-# 左: 自分の変更 / 中央: 結果 (ここを編集して :wqa) / 右: 相手の変更。:diffget LO か :diffget RE で取り込む。:cq で中止
+# 左: 自分の変更 / 中央: 結果 (ここを編集して :wqa) / 右: 相手の変更。最初の競合箇所から始まり、n で次の競合へ
+# :diffget LO か :diffget RE で左か右の内容を取り込む。:cq で中止
 [merge]
-	tool = vimdiff2
+	tool = threeway
 [mergetool]
 	prompt = false
+# 組み込みの vimdiff2 はカーソルが右端から始まり編集先を間違えやすいので、中央から始める
+[mergetool "threeway"]
+	cmd = "vim -d -O -c '2wincmd w' -c 'silent! /^<<<<<<<' \"$LOCAL\" \"$MERGED\" \"$REMOTE\""
+	trustExitCode = true
