@@ -24,8 +24,11 @@ output=$(eval "ls --color=always $tmp")
 [[ $output == *'38;5;218;01mdir'* ]] || fail "ls がテーマの色で表示されない: ${(V)output}"
 
 # テーマが未導入でもエラーを出さずに読み込めること
+# CI の runner では補完ディレクトリの権限のせいで compinit 自体が警告を出すので、
+# 素の compinit の出力と比べ、zshrc が増やした出力だけを見る
+baseline=$(HOME=$tmp/empty_home zsh -fc "autoload -Uz compinit; compinit" 2>&1)
 output=$(HOME=$tmp/empty_home LS_COLORS= zsh -fc "source $DOTFILES/zsh/zshrc" 2>&1)
 code=$?
-[[ $code == 0 && -z $output ]] || fail "未導入の環境でエラーになる: $output"
+[[ $code == 0 && $output == $baseline ]] || fail "未導入の環境でエラーになる: $output"
 
 print "[OK] すべてのテストに成功"
