@@ -46,10 +46,6 @@ jobs:
         working-directory: ./init/
         run: ./install_pure.sh
 
-      - name: install_bliss_dircolors
-        working-directory: ./init/
-        run: ./install_bliss_dircolors.sh
-
       - name: install_neovim
         working-directory: ./init/
         # インストールするものが増えてきたらこっちにする

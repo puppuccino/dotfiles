@@ -6,12 +6,13 @@ _pure_setup=( ${^fpath}/prompt_pure_setup(N) )
 (( $#_pure_setup )) && prompt pure
 unset _pure_setup
 
-# ls と補完候補の色 (init/install_bliss_dircolors.sh でインストール。未導入なら何もしない)
+# ls と補完候補の色 (テーマは zsh/vendor/ に同梱。~/.zshrc のリンク先から場所を求める)
 # macOS には dircolors コマンドがないので、テーマのファイルを直接読んで LS_COLORS を作る
 () {
     [[ -r $1 && $TERM != dumb ]] || return
     local key value rest colors
-    local -A codes=(
+    local -A codes
+    codes=(
         NORMAL no  RESET rs  FILE fi  DIR di  LINK ln  MULTIHARDLINK mh
         FIFO pi  SOCK so  DOOR do  BLK bd  CHR cd  ORPHAN or  MISSING mi
         SETUID su  SETGID sg  CAPABILITY ca  EXEC ex
@@ -25,7 +26,7 @@ unset _pure_setup
         esac
     done < $1
     export LS_COLORS=$colors
-} $HOME/.zsh/bliss-dircolors/bliss.dircolors
+} ${${(%):-%x}:A:h}/vendor/bliss-dircolors/bliss.dircolors
 
 autoload -Uz compinit; compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
@@ -55,7 +56,7 @@ bindkey "^R" history-incremental-search-backward
 alias -g L='|less'
 alias -g G='|grep'
 if [[ $OSTYPE == darwin* && -d $HOME/.zsh/bliss-ls.terminfo && $TERM != dumb ]]; then
-    # macOS の ls は LS_COLORS を見ないので、専用の端末定義と LSCOLORS で同じ色にする。
+    # macOS の ls は LS_COLORS を見ないので、専用の端末定義 (make_link.sh が作る) と LSCOLORS で同じ色にする。
     # LSCOLORS はこの端末定義とセットでないと正しい色にならないので export しない
     # (仕組みは zsh/bliss-ls.terminfo を参照。lss, la もこの alias を経由する)
     alias ls='LSCOLORS=axbxxaxacxdxexfxgxxbhxxx TERMINFO=$HOME/.zsh/bliss-ls.terminfo TERM=bliss-ls ls --color=auto'
