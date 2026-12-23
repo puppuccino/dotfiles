@@ -78,6 +78,9 @@ jobs:
       - name: check vimrc
         run: vim -Nu vim/vimrc -es -c 'qa!' </dev/null
 
+      - name: test_difftool
+        run: ./tests/test_difftool.sh
+
       - name: check nvim init.lua
         run: |
           out="$(nvim --headless -u nvim/init.lua +qa 2>&1)"

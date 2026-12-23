@@ -15,12 +15,29 @@
 	log1 = log -1
 	log2 = log -2
 	log3 = log -3
-# code コマンドが PATH に必要 (macOS は VS Code の「Shell Command: Install 'code' command in PATH」)
+# 2画面diff (vimdiff)。git dt で全ファイルを1つのvimに開く (1ファイル1タブ)。引数は git diff と同じ
+#   gt / gT: 次 / 前のファイル   ]c / [c: 次 / 前の変更箇所   :qa 終了
+# git difftool だと1ファイルずつ開く (:qa で次のファイル、:cq で中断)
+	dt = difftool --dir-diff
 [diff]
-	tool = vscode
-[difftool "vscode"]
-	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
+	tool = sidebyside
+[difftool]
+	prompt = false
+	trustExitCode = true ; :cq で残りのファイルを中断できるようにする
+# DiffTabs は vim/vimrc で定義。diff機能付きのvimがなければ diff コマンドの左右2列表示にする
+[difftool "sidebyside"]
+	cmd = "if vim --version 2>/dev/null | grep -q '+diff'; then \
+		LOCAL=\"$LOCAL\" REMOTE=\"$REMOTE\" vim -c DiffTabs; \
+	else \
+		diff -rNty -W \"$(tput cols)\" \"$LOCAL\" \"$REMOTE\" | less; \
+	fi"
+# 左: 自分の変更 / 中央: 結果 (ここを編集して :wqa) / 右: 相手の変更。最初の競合箇所から始まり、n で次の競合へ
+# :diffget 1 で左、:diffget 3 で右の内容を取り込む (数字は列の番号)。:cq で中止
 [merge]
-	tool = vscode
-[mergetool "vscode"]
-	cmd = code --wait --merge \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\"
+	tool = threeway
+[mergetool]
+	prompt = false
+# 組み込みの vimdiff2 はカーソルが右端から始まり編集先を間違えやすいので、中央から始める
+[mergetool "threeway"]
+	cmd = "vim -d -O -c '2wincmd w' -c 'silent! /^<<<<<<<' \"$LOCAL\" \"$MERGED\" \"$REMOTE\""
+	trustExitCode = true

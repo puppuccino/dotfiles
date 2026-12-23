@@ -59,3 +59,67 @@ command! EditVimrc vsplit $MYVIMRC
 cnoreabbrev <expr> config getcmdtype() ==# ':' && getcmdline() ==# 'config' ? 'EditVimrc' : 'config'
 
 syntax on " 色付けon なんか最後に書いたほうがいいらしい
+
+" --- 2画面diff (git dt / git difftool から使う。操作は git/gitconfig を参照) ---
+if has('diff')
+    " 変更箇所を読み取りやすい差分にする (8.1.0360未満と、内蔵diffのないmacOSの古いvimでは使えない)
+    if has('patch-8.1.0360')
+        silent! set diffopt+=internal,indent-heuristic,algorithm:histogram
+    endif
+
+    " 既定の配色は背景が派手で文字が読みにくいので、背景だけを控えめな色にする
+    function! s:DiffColors() abort
+        if &t_Co < 256
+            return
+        endif
+        if &background ==# 'dark'
+            highlight DiffAdd    cterm=NONE ctermfg=NONE ctermbg=22
+            highlight DiffChange cterm=NONE ctermfg=NONE ctermbg=236
+            highlight DiffText   cterm=NONE ctermfg=NONE ctermbg=24
+            highlight DiffDelete cterm=NONE ctermfg=240  ctermbg=234
+        else
+            " 背景の明暗を検出できない端末もここに来るので、暗い端末でも読めるよう文字色も決める
+            highlight DiffAdd    cterm=NONE ctermfg=16  ctermbg=194
+            highlight DiffChange cterm=NONE ctermfg=16  ctermbg=254
+            highlight DiffText   cterm=NONE ctermfg=16  ctermbg=153
+            highlight DiffDelete cterm=NONE ctermfg=248 ctermbg=255
+        endif
+    endfunction
+    augroup vimrc_diff_colors
+        autocmd!
+        autocmd VimEnter,ColorScheme * call s:DiffColors()
+        " 端末の背景色は起動後に判明することがある
+        if exists('##OptionSet')
+            autocmd OptionSet background call s:DiffColors()
+        endif
+    augroup END
+    call s:DiffColors()
+
+    " 環境変数 LOCAL と REMOTE (ファイル同士かディレクトリ同士) を左右に並べる。ディレクトリなら1ファイル1タブ
+    function! s:DiffTabs() abort
+        let names = ['']
+        if isdirectory($REMOTE)
+            let names = []
+            for dir in [$LOCAL, $REMOTE]
+                let files = split(system('find -L ' . shellescape(dir) . ' -type f'), "\n")
+                call extend(names, map(files, 'strpart(v:val, len(dir))'))
+            endfor
+            let names = uniq(sort(names))
+        endif
+        for i in range(len(names))
+            " 作業ツリーのファイルは一時ディレクトリからのリンクなので、実体を開いて直接編集できるようにする
+            let right = fnamemodify(resolve($REMOTE . names[i]), ':.')
+            execute (i == 0 ? 'edit' : '$tabedit') fnameescape(right)
+            execute 'leftabove vertical diffsplit' fnameescape($LOCAL . names[i])
+            setlocal readonly nomodifiable
+            wincmd p
+            " 最初の変更箇所へ (1行目が変更箇所ならそのまま)
+            normal! gg
+            if !diff_hlID(1, 1)
+                silent! normal! ]c
+            endif
+        endfor
+        tabfirst
+    endfunction
+    command! DiffTabs call s:DiffTabs()
+endif
