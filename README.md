@@ -17,14 +17,14 @@ cd ~/dotfiles
 ```sh
 ./init/install_zsh.sh     # zsh 本体 (apt / brew)
 ./init/install_pure.sh    # pure プロンプトを ~/.zsh/pure に clone (再実行で更新)
-./init/install_bliss_dircolors.sh  # ls と補完候補の色テーマを ~/.zsh/bliss-dircolors に clone (再実行で更新。macOS では coreutils も入れる)
+./init/install_bliss_dircolors.sh  # ls と補完候補の色テーマを ~/.zsh/bliss-dircolors に clone (再実行で更新)
 ./init/install_neovim.sh  # neovim (apt / brew)
 ./init/install_rust.sh    # rustup
 ```
 
 `zshrc` は `~/.zsh/pure` を `fpath` に追加して pure を読み込みます。pure が未導入でもエラーにはならず、zsh 標準のプロンプトになります。Homebrew で `brew install pure` した場合もそのまま読み込まれます。
 
-`ls` の色は [bliss-dircolors](https://github.com/joshjon/bliss-dircolors) を使います。未導入の場合は OS 標準の色になります。256 色対応で背景が暗い端末を前提にしたテーマです。
+`ls` の色は [bliss-dircolors](https://github.com/joshjon/bliss-dircolors) を使います。未導入の場合は OS 標準の色になります。256 色対応で背景が暗い端末を前提にしたテーマです。macOS でも標準の `ls` のまま使えますが、`ls` の仕様により拡張子ごとの色 (画像、圧縮ファイルなど) は付かず、種類ごとの色 (ディレクトリ、リンク、実行ファイルなど) だけになります。補完候補には拡張子ごとの色も付きます。
 
 ### 3. 設定ファイルをリンク
 

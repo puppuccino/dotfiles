@@ -7,7 +7,7 @@ unset LS_COLORS
 
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf -- "$tmp"' EXIT
-mkdir $tmp/dir $tmp/empty_home
+mkdir $tmp/empty_home
 
 fail() { print -u2 "[FAIL] $*"; exit 1 }
 
@@ -19,9 +19,29 @@ source $DOTFILES/zsh/zshrc
 zstyle -a ':completion:*' list-colors colors
 (( $colors[(Ie)di=38;5;218;01] )) || fail "補完候補の色が ls と揃っていない"
 
-# 実際に alias 経由の ls がディレクトリをテーマの色で表示すること
-output=$(eval "ls --color=always $tmp")
-[[ $output == *'38;5;218;01mdir'* ]] || fail "ls がテーマの色で表示されない: ${(V)output}"
+# dircolors があれば、その変換結果と一致すること
+if (( $+commands[dircolors] )); then
+    expected=$(TERM=xterm-256color dircolors -b $HOME/.zsh/bliss-dircolors/bliss.dircolors)
+    [[ $expected == "LS_COLORS='$LS_COLORS';"* ]] || fail "LS_COLORS が dircolors の結果と違う"
+fi
+
+# 実際に alias 経由の ls が種類ごとにテーマの色で表示すること
+mkdir $tmp/files
+mkdir -m 777 $tmp/files/open
+mkdir -m 1777 $tmp/files/sticky_open
+mkdir $tmp/files/dir
+ln -s dir $tmp/files/link
+touch $tmp/files/{exec,setuid,plain}
+chmod 755 $tmp/files/exec
+chmod 4755 $tmp/files/setuid
+mkfifo $tmp/files/fifo
+output=$(eval "ls --color=always $tmp/files")
+print -r -- $output
+if [[ $OSTYPE == darwin* ]]; then bold=1 ul=4; else bold=01 ul=04; fi
+for expected in "38;5;218;${bold}mdir" "38;5;115mlink" "${bold}mexec" "38;5;210;${ul}msetuid" \
+    "48;5;137mfifo" "38;5;153;${bold}mopen" "48;5;30msticky_open"; do
+    [[ $output == *$expected* ]] || fail "ls の色がテーマと違う: ${(V)expected} がない: ${(V)output}"
+done
 
 # テーマが未導入でもエラーを出さずに読み込めること
 # CI の runner では補完ディレクトリの権限のせいで compinit 自体が警告を出すので、

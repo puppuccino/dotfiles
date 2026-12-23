@@ -6,15 +6,26 @@ _pure_setup=( ${^fpath}/prompt_pure_setup(N) )
 (( $#_pure_setup )) && prompt pure
 unset _pure_setup
 
-# ls の色 (init/install_bliss_dircolors.sh で ~/.zsh/bliss-dircolors にインストール)
-# macOS では Homebrew の coreutils が GNU 版を gls, gdircolors という名前で入れる
-_dircolors=${commands[gdircolors]:-$commands[dircolors]}
-_bliss=$HOME/.zsh/bliss-dircolors/bliss.dircolors
-if [[ -n $_dircolors && -r $_bliss && $TERM != dumb ]]; then
-    # テーマの対応端末リストにない端末 (Ghostty, kitty など) でも色が付くよう TERM を固定して渡す
-    eval "$(TERM=xterm-256color $_dircolors -b $_bliss)"
-fi
-unset _dircolors _bliss
+# ls と補完候補の色 (init/install_bliss_dircolors.sh でインストール。未導入なら何もしない)
+# macOS には dircolors コマンドがないので、テーマのファイルを直接読んで LS_COLORS を作る
+() {
+    [[ -r $1 && $TERM != dumb ]] || return
+    local key value rest colors
+    local -A codes=(
+        NORMAL no  RESET rs  FILE fi  DIR di  LINK ln  MULTIHARDLINK mh
+        FIFO pi  SOCK so  DOOR do  BLK bd  CHR cd  ORPHAN or  MISSING mi
+        SETUID su  SETGID sg  CAPABILITY ca  EXEC ex
+        STICKY st  OTHER_WRITABLE ow  STICKY_OTHER_WRITABLE tw
+    )
+    while read -r key value rest; do
+        case $key in
+            .*)  colors+="*$key=$value:" ;;
+            \**) colors+="$key=$value:" ;;
+            *)   [[ -n $codes[$key] ]] && colors+="$codes[$key]=$value:" ;;
+        esac
+    done < $1
+    export LS_COLORS=$colors
+} $HOME/.zsh/bliss-dircolors/bliss.dircolors
 
 autoload -Uz compinit; compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
@@ -43,9 +54,11 @@ bindkey "^R" history-incremental-search-backward
 
 alias -g L='|less'
 alias -g G='|grep'
-# LS_COLORS に対応した GNU 版 (macOS では gls) があれば使う。lss, la もこの alias を経由する
-if (( $+commands[gls] )); then
-    alias ls='gls --color=auto'
+if [[ $OSTYPE == darwin* && -d $HOME/.zsh/bliss-ls.terminfo && $TERM != dumb ]]; then
+    # macOS の ls は LS_COLORS を見ないので、専用の端末定義と LSCOLORS で同じ色にする。
+    # LSCOLORS はこの端末定義とセットでないと正しい色にならないので export しない
+    # (仕組みは zsh/bliss-ls.terminfo を参照。lss, la もこの alias を経由する)
+    alias ls='LSCOLORS=axbxxaxacxdxexfxgxxbhxxx TERMINFO=$HOME/.zsh/bliss-ls.terminfo TERM=bliss-ls ls --color=auto'
 else
     alias ls='ls --color=auto'
 fi
