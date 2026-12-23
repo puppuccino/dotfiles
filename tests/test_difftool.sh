@@ -11,7 +11,7 @@ mkdir -p "${HOME}" "${tmp}/bin" "${tmp}/repo/sub dir"
 fail() { echo "[FAIL] $*" >&2; exit 1; }
 expect() { [ "$(cat "${OUT}")" = "$1" ] || fail "期待値: $1 / 実際: $(cat "${OUT}")"; }
 
-bash "${DOTFILES}/make_link.sh" >/dev/null
+bash "${DOTFILES}/install.sh" >/dev/null
 git config --global user.name test
 git config --global user.email test@example.com
 

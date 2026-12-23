@@ -29,7 +29,7 @@ cd ~/dotfiles
 ### 3. 設定ファイルをリンク
 
 ```sh
-./make_link.sh
+./install.sh
 ```
 
 何度実行しても同じ結果になります。既存のファイルは `~/.dotfiles_backup/<日時>/` に退避してからリンクします。
@@ -58,13 +58,13 @@ chsh -s "$(command -v zsh)"
 
 ## ネットワークのない環境に持ち込む
 
-設定ファイルの読み込みと `make_link.sh` は、外部のネットワークに接続しません。`init/` のスクリプトだけは接続が必要なので、持ち込み先では実行せず、zsh や vim はその環境に入っているものを使います。
+設定ファイルの読み込みと `install.sh` は、外部のネットワークに接続しません。`init/` のスクリプトだけは接続が必要なので、持ち込み先では実行せず、zsh や vim はその環境に入っているものを使います。
 
 1. GitHub の「Code」→「Download ZIP」で zip を取得し、持ち込みます。
 2. 展開したフォルダを `~/dotfiles` に置き、次を実行します (実行権限が失われていても動くように `bash` を付けます)。
 
    ```sh
-   bash ~/dotfiles/make_link.sh
+   bash ~/dotfiles/install.sh
    ```
 
 3. ログインシェルを `chsh` で変えられない場合は、bash なら `~/.bash_profile` の最後に次を書くと zsh に切り替わります。
@@ -75,4 +75,4 @@ chsh -s "$(command -v zsh)"
    fi
    ```
 
-更新するときは、古い `~/dotfiles` を別名にしてから、新しいものを同じ場所に置き、もう一度 `make_link.sh` を実行します。
+更新するときは、古い `~/dotfiles` を別名にしてから、新しいものを同じ場所に置き、もう一度 `install.sh` を実行します。

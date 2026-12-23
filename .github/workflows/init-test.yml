@@ -11,7 +11,7 @@ on:
       - "vim/**"
       - "zsh/**"
       - "git/**"
-      - "make_link.sh"
+      - "install.sh"
       - ".gitattributes"
       - "tests/**"
   # PR のブランチで push と pull_request の二重実行にならないよう、push は master のみ
@@ -56,9 +56,9 @@ jobs:
       # 結果は OS に依存しないので Linux のみ。brew の最新版だと、新しい警告で変更と無関係に落ちることがある
       - name: shellcheck
         if: runner.os == 'Linux'
-        run: shellcheck make_link.sh tests/*.sh init/*.sh
+        run: shellcheck install.sh tests/*.sh init/*.sh
 
-      # 一時的な HOME で make_link.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
+      # 一時的な HOME で install.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
       - name: test_make_link
         run: ./tests/test_make_link.sh
 
