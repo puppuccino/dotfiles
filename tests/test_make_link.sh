@@ -27,7 +27,7 @@ check_links() {
     if [ -L "${HOME}/.gitconfig" ] || [ ! -f "${HOME}/.gitconfig" ]; then
         fail "${HOME}/.gitconfig が実ファイルではない"
     fi
-    git config --global --get-all include.path | grep -qxF "${DOTFILES}/git/gitconfig" \
+    grep -qxF "${DOTFILES}/git/gitconfig" < <(git config --global --get-all include.path) \
         || fail "${HOME}/.gitconfig が git/gitconfig を include していない"
     [ "$(git config --global --includes core.quotepath)" = "false" ] || fail "git/gitconfig の設定が読み込まれていない"
 }
@@ -50,7 +50,7 @@ output="$("${DOTFILES}/make_link.sh")"
 echo "${output}"
 check_links
 [ "${before}" = "$(find "${HOME}" | sort)" ] || fail "2回目の実行でファイル構成が変わった"
-if echo "${output}" | grep -qv '^\[SKIP\]'; then fail "2回目に SKIP 以外の操作があった"; fi
+if grep -qv '^\[SKIP\]' <<< "${output}"; then fail "2回目に SKIP 以外の操作があった"; fi
 
 echo "== git config --global がリポジトリを書き換えないこと"
 repo_before="$(cat "${DOTFILES}/git/gitconfig")"
@@ -60,7 +60,7 @@ git config --global user.name "test user"
 output="$("${DOTFILES}/make_link.sh")"
 echo "${output}"
 [ "$(git config --global user.name)" = "test user" ] || fail "make_link.sh の再実行で個人設定が消えた"
-if echo "${output}" | grep -qv '^\[SKIP\]'; then fail "3回目に SKIP 以外の操作があった"; fi
+if grep -qv '^\[SKIP\]' <<< "${output}"; then fail "3回目に SKIP 以外の操作があった"; fi
 
 echo "== 既存の ~/.gitconfig(実ファイル)の設定を残して include を追加すること"
 rm "${HOME}/.gitconfig"

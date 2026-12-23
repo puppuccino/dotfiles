@@ -53,7 +53,7 @@ setup_gitconfig() {
         fi
     fi
 
-    if [ -f "${dst}" ] && git config -f "${dst}" --get-all include.path | grep -qxF "${src}"; then
+    if [ -f "${dst}" ] && grep -qxF "${src}" < <(git config -f "${dst}" --get-all include.path); then
         echo "[SKIP]   ${dst}"
         return
     fi
