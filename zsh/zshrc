@@ -75,3 +75,8 @@ path+=$HOME/.cargo/bin/
 if (( $+commands[git] )); then
     alias gs='git status'
 fi
+
+# このマシンだけの設定 (リポジトリ外)。共通の設定を上書きできるよう、必ず最後に読み込む
+if [[ -r $HOME/.zshrc.local ]]; then
+    source $HOME/.zshrc.local
+fi

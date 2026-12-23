@@ -53,4 +53,14 @@ output=$(LS_COLORS= zsh -fc "source $HOME/.zshrc" 2>&1)
 code=$?
 [[ $code == 0 && $output == $baseline ]] || fail "zshrc の読み込みでエラーになる: $output"
 
+# ~/.zshrc.local で設定を足せて、共通の設定も上書きできること (ない場合は直前のテストで確認済み)
+cat > $HOME/.zshrc.local <<'EOF'
+export EDA_TEST_LICENSE=1234@license
+path=(/opt/eda_test/bin $path)
+alias ls='ls -F'
+HISTSIZE=123
+EOF
+output=$(zsh -fc 'source $HOME/.zshrc; print -r -- "$EDA_TEST_LICENSE $path[1] $aliases[ls] $HISTSIZE"' 2>/dev/null)
+[[ $output == "1234@license /opt/eda_test/bin ls -F 123" ]] || fail "~/.zshrc.local の設定が反映されていない: $output"
+
 print "[OK] すべてのテストに成功"
