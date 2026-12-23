@@ -1,3 +1,5 @@
-bindkey -v
-bindkey "jj" vi-cmd-mode 
+# ログインシェルでのみ読み込まれる。環境変数・PATH だけをここに置く
+# (キーバインドなど対話シェルの設定は zshrc へ)
+# Homebrew (Apple Silicon の Mac)。/opt/homebrew/bin は標準の PATH に含まれない
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 typeset -U path PATH # pathをuniqueにする

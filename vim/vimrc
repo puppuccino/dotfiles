@@ -5,12 +5,12 @@ filetype plugin indent on " ファイルタイプに応じたプラグインや�
 set incsearch " incremental search
 set wrapscan " 検索で一番最後まで行ったら最初に戻る
 set hlsearch " 検索結果ハイライト
-set smartindent " いい感じの自動インデント
+set autoindent " 前の行のインデントを引き継ぐ (smartindentはfiletype indentと干渉するので使わない)
 set belloff=all " no beep
 set expandtab " tabをspaceに展開
 set tabstop=4 " tabはspace4個ぶん
 set shiftwidth=4 " インデントはspace4個ぶん
-set backspace=2 " backspaceのふるまい。2がいちばん自然な感じがする
+set backspace=indent,eol,start " インデント・改行・挿入開始位置を越えてbackspaceで消せる
 set clipboard& " clipboard設定を初期化 冪等性の確保
 set clipboard^=unnamedplus " clipboardをシステムと共有
 set nobackup
@@ -22,8 +22,8 @@ set laststatus=2 " 常にstatus bar表示
 set virtualedit=onemore " 行末の1つ後ろまで編集可能になる
 set showmatch " 閉じかっこを入力すると一瞬だけ対応するかっこに移動
 set matchtime=1
-set virtualedit="onemore"
 set scrolloff=3 " 上下に3行ずつ表示される
+set list " タブや行末スペースを listchars で可視化
 set listchars=tab:»-,trail:-,extends:»,precedes:«
 
 
@@ -31,9 +31,12 @@ set listchars=tab:»-,trail:-,extends:»,precedes:«
 let mapleader = "\<space>"
 nnoremap j gj
 nnoremap k gk
+" <leader>a で全選択、<leader>h/l で行頭(空白以外の先頭)/行末へ (nvimと共通)
 nnoremap <silent> <leader>a ggVG
-nnoremap <leader>h 0
+nnoremap <leader>h ^
+xnoremap <leader>h ^
 nnoremap <leader>l $
+xnoremap <leader>l $
 nnoremap <C-h> <C-w>h
 nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
@@ -43,14 +46,16 @@ inoremap <silent> jj <esc>
 nnoremap <silent> + <c-a>
 nnoremap <silent> - <c-x>
 nnoremap <silent> U <C-r>
-nnoremap Y y$ " Yで行末までyank C, Dとの類推
-vnoremap i <Esc>
+" Yで行末までyank C, Dとの類推
+nnoremap Y y$
 nnoremap ; :
 nnoremap <leader>gg G
-vnoremap <leader>gg G
-nnoremap z<CR> zt "z+Enterの際にカーソル位置を変えない
-cnoreabbrev qw wq
+xnoremap <leader>gg G
+" z+Enterの際にカーソル位置を変えない
+nnoremap z<CR> zt
+" コマンドライン(:)のときだけ展開する。検索(/)中には展開しない
+cnoreabbrev <expr> qw getcmdtype() ==# ':' && getcmdline() ==# 'qw' ? 'wq' : 'qw'
 command! EditVimrc vsplit $MYVIMRC
-cnoreabbrev config EditVimrc
+cnoreabbrev <expr> config getcmdtype() ==# ':' && getcmdline() ==# 'config' ? 'EditVimrc' : 'config'
 
 syntax on " 色付けon なんか最後に書いたほうがいいらしい

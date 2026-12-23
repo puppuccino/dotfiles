@@ -1,12 +1,17 @@
 local opt = vim.opt
 local keymap = vim.keymap
-opt.shell = 'zsh'
+-- leader はマッピングより前に設定する (プラグインを入れたときも安全なように先頭に置く)
+vim.g.mapleader = ' '
+-- zsh がない環境では既定のシェルのまま
+if vim.fn.executable('zsh') == 1 then
+  opt.shell = 'zsh'
+end
 
 -- Options --
 opt.number = true
 opt.backup = false
 opt.swapfile = false
-opt.smartindent = true
+-- smartindent は filetype indent と干渉するので使わない (autoindent は nvim の既定で有効)
 opt.showmatch = true
 opt.matchtime = 1
 opt.expandtab = true
@@ -21,6 +26,7 @@ opt.virtualedit = "onemore"
 -- copy & paste --
 opt.clipboard = 'unnamedplus'
 opt.scrolloff = 3
+opt.list = true -- タブや行末スペースを listchars で可視化
 opt.listchars = {tab = '>-', trail = '*'}
 opt.diffopt = {
   "vertical",
@@ -43,23 +49,23 @@ keymap.set('n', '-', '<C-x>', noresil)
 keymap.set('n', 'Y', 'y$', noresil)
 -- type semicolon to enter the command mode
 keymap.set('n', ';', ':', { noremap = true })
--- move to head or tail of current line
-vim.g.mapleader = ' '
-keymap.set({ 'n', 'v' }, '<leader>a', '^', noresil)
-keymap.set({ 'n', 'v' }, '<leader>f', '$', noresil)
-keymap.set({ 'n', 'v' }, '<leader>gg', 'G', noresil)
-keymap.set('v', 'i', '<Esc>', noresil)
+-- select all
+keymap.set('n', '<leader>a', 'ggVG', noresil)
+-- move to head (first non-blank) or tail of current line
+keymap.set({ 'n', 'x' }, '<leader>h', '^', noresil)
+keymap.set({ 'n', 'x' }, '<leader>l', '$', noresil)
+keymap.set({ 'n', 'x' }, '<leader>gg', 'G', noresil)
 -- replace selected text without copying it when pasting
-keymap.set('v', 'p', '"_dP')
+keymap.set('x', 'p', 'P', noresil)
 -- type z+Enter to move current line to the top of screen, keeping cursor position
 keymap.set('n', 'z<CR>', 'zt', noresil)
 -- turn off highlight
 keymap.set('n', '<leader><leader>', ':nohl<CR>', noresil)
 -- exit terminal insert mode
 keymap.set('t', '<esc>', '<C-\\><C-n>', noresil)
--- qw to do wq
-vim.cmd('cnoreabbrev qw wq')
+-- qw to do wq (only on the : command line, not while searching)
+vim.cmd([[cnoreabbrev <expr> qw getcmdtype() ==# ':' && getcmdline() ==# 'qw' ? 'wq' : 'qw']])
 vim.api.nvim_create_user_command('EditSettings', 'edit $MYVIMRC', {})
-vim.cmd('cnoreabbrev config EditSettings')
+vim.cmd([[cnoreabbrev <expr> config getcmdtype() ==# ':' && getcmdline() ==# 'config' ? 'EditSettings' : 'config']])
 -- type :s<Space> to start to replace searched text
 vim.cmd('cnoreabbrev <expr> s getcmdtype() .. getcmdline() ==# ":s" ? [getchar(), ""][1] .. "%s///g<Left><Left>" : "s"')
