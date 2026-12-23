@@ -41,6 +41,12 @@ setup_gitconfig() {
     local src="${DOTFILES}/git/gitconfig"
     local dst="${HOME}/.gitconfig"
 
+    # include の有無を git で調べるため、git がなければ触らない
+    if ! command -v git >/dev/null 2>&1; then
+        echo "[SKIP]   ${dst} (git がありません。git を入れたら再実行してください)"
+        return
+    fi
+
     # 旧方式のリンク(リポジトリの gitconfig を指すもの)は外す。それ以外のリンクは退避する
     if [ -L "${dst}" ]; then
         if [ -e "${dst}" ] && [ "$(realpath "${dst}")" = "$(realpath "${src}")" ]; then

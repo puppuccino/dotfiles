@@ -14,14 +14,15 @@ cd ~/dotfiles
 
 ### 2. 前提ツールをインストール
 
+どれも任意です。入っていないツールがあっても、ほかの設定はそのまま使えます。
+
 ```sh
 ./init/install_zsh.sh     # zsh 本体 (apt / brew)
-./init/install_pure.sh    # pure プロンプトを ~/.zsh/pure に clone (再実行で更新)
 ./init/install_neovim.sh  # neovim (apt / brew)
 ./init/install_rust.sh    # rustup
 ```
 
-`zshrc` は `~/.zsh/pure` を `fpath` に追加して pure を読み込みます。pure が未導入でもエラーにはならず、zsh 標準のプロンプトになります。Homebrew で `brew install pure` した場合もそのまま読み込まれます。
+プロンプトの [pure](https://github.com/sindresorhus/pure) (MIT License) は `zsh/vendor/` に同梱しているので、インストールは不要です。zsh 5.2 未満では zsh 標準のプロンプトになります。
 
 `ls` の色は [bliss-dircolors](https://github.com/joshjon/bliss-dircolors) (MIT License) を `zsh/vendor/` に同梱して使います。追加のインストールやネットワーク接続は不要です。256 色対応で背景が暗い端末を前提にしたテーマです。macOS でも標準の `ls` のまま使えますが、`ls` の仕様により拡張子ごとの色 (画像、圧縮ファイルなど) は付かず、種類ごとの色 (ディレクトリ、リンク、実行ファイルなど) だけになります。補完候補には拡張子ごとの色も付きます。
 
@@ -40,3 +41,24 @@ cd ~/dotfiles
 ```sh
 chsh -s "$(command -v zsh)"
 ```
+
+## ネットワークのない環境に持ち込む
+
+設定ファイルの読み込みと `make_link.sh` は、外部のネットワークに接続しません。`init/` のスクリプトだけは接続が必要なので、持ち込み先では実行せず、zsh や vim はその環境に入っているものを使います。
+
+1. GitHub の「Code」→「Download ZIP」で zip を取得し、持ち込みます。
+2. 展開したフォルダを `~/dotfiles` に置き、次を実行します (実行権限が失われていても動くように `bash` を付けます)。
+
+   ```sh
+   bash ~/dotfiles/make_link.sh
+   ```
+
+3. ログインシェルを `chsh` で変えられない場合は、bash なら `~/.bash_profile` の最後に次を書くと zsh に切り替わります。
+
+   ```sh
+   if [[ $- == *i* ]] && command -v zsh >/dev/null; then
+       SHELL="$(command -v zsh)" exec zsh -l
+   fi
+   ```
+
+更新するときは、古い `~/dotfiles` を別名にしてから、新しいものを同じ場所に置き、もう一度 `make_link.sh` を実行します。
