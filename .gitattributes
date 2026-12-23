@@ -1,0 +1,2 @@
+# Windows で取得・展開しても改行が CRLF にならないようにする (CRLF だとシェルスクリプトが動かない)
+* text=auto eol=lf

@@ -12,6 +12,7 @@ on:
       - "zsh/**"
       - "git/**"
       - "make_link.sh"
+      - ".gitattributes"
       - "tests/**"
   # PR のブランチで push と pull_request の二重実行にならないよう、push は master のみ
   push:
@@ -42,10 +43,6 @@ jobs:
         working-directory: ./init/
         run: ./install_zsh.sh
 
-      - name: install_pure
-        working-directory: ./init/
-        run: ./install_pure.sh
-
       - name: install_neovim
         working-directory: ./init/
         # インストールするものが増えてきたらこっちにする
@@ -64,6 +61,15 @@ jobs:
       # 一時的な HOME で make_link.sh を実行し、リンク先・冪等性・既存ファイルの退避を検証する
       - name: test_make_link
         run: ./tests/test_make_link.sh
+
+      # zip で持ち込んだ状態を再現する。Linux では外部ネットワークにつながらない状態で実行する
+      - name: test_offline
+        run: |
+          if [ "${RUNNER_OS}" = Linux ]; then
+            sudo unshare --net sudo -u "${USER}" ./tests/test_offline.sh
+          else
+            ./tests/test_offline.sh
+          fi
 
       - name: load zshrc
         run: zsh -c 'source ./zsh/zshrc && prompt -l | grep -qw pure'

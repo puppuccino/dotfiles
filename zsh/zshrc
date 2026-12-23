@@ -1,11 +1,3 @@
-# pure prompt (init/install_pure.sh で ~/.zsh/pure にインストール)
-fpath+=($HOME/.zsh/pure)
-autoload -Uz promptinit; promptinit
-# pure が未導入でもエラーにならないようにする
-_pure_setup=( ${^fpath}/prompt_pure_setup(N) )
-(( $#_pure_setup )) && prompt pure
-unset _pure_setup
-
 # ls と補完候補の色 (テーマは zsh/vendor/ に同梱。~/.zshrc のリンク先から場所を求める)
 # macOS には dircolors コマンドがないので、テーマのファイルを直接読んで LS_COLORS を作る
 () {
@@ -32,6 +24,17 @@ autoload -Uz compinit; compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS} # 補完候補を ls と同じ色にする
 zstyle ':completion:*' menu select # 補完候補を矢印で選択できる
+
+# pure prompt (zsh/vendor/ に同梱。zsh 5.2 未満は pure の対象外なので標準のプロンプトのまま)
+# compinit より後に fpath へ足す。先に足すと、共有サーバーなどでリポジトリがグループ書き込み可能な
+# ときに compinit が「insecure directories」と確認を求めて止まる
+fpath=(${${(%):-%x}:A:h}/vendor/pure(N) $fpath)
+autoload -Uz is-at-least promptinit
+if is-at-least 5.2 && [[ -r $fpath[1]/prompt_pure_setup ]]; then
+    promptinit
+    prompt pure
+fi
+
 setopt correct
 setopt auto_cd
 setopt autopushd
