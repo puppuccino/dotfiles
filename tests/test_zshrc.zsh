@@ -1,6 +1,6 @@
 #!/usr/bin/env -S zsh -f
 # zshrc を読み込み、キーバインドと ls・補完候補の色を検証する。
-# 一時的な HOME に make_link.sh でリンクし、ほかに何も入れていない状態で確かめる。
+# 一時的な HOME に install.sh でリンクし、ほかに何も入れていない状態で確かめる。
 DOTFILES=${0:A:h:h}
 export TERM=xterm-ghostty # テーマの対応端末リストにない端末でも色が付くこと
 unset LS_COLORS
@@ -12,7 +12,7 @@ mkdir $HOME
 
 fail() { print -u2 "[FAIL] $*"; exit 1 }
 
-$DOTFILES/make_link.sh >/dev/null || fail "make_link.sh が失敗した"
+$DOTFILES/install.sh >/dev/null || fail "install.sh が失敗した"
 source $HOME/.zshrc
 
 [[ $(bindkey '^R') == *history-incremental-search-backward ]] || fail "Ctrl-R が履歴検索ではない: $(bindkey '^R')"

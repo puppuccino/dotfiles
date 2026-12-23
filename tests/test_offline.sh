@@ -22,8 +22,8 @@ git -C "${DOTFILES}" archive HEAD | tar -x -C "${root}"
 find "${root}" -type f -exec chmod 664 {} +
 find "${root}" -type d -exec chmod 775 {} +
 
-echo "== make_link.sh"
-bash "${root}/make_link.sh"
+echo "== install.sh"
+bash "${root}/install.sh"
 
 echo "== 対話シェルで pure が使え、余計な出力がないこと"
 # 補完ディレクトリの権限による警告は環境の問題なので、素の compinit の出力と比べる
@@ -34,7 +34,7 @@ output="$(zsh -d -ic 'print -r -- "${functions_source[prompt_pure_setup]} $PROMP
 [[ "${output}" == *prompt_pure_state* ]] || fail "pure が有効になっていない"
 [ "$(cat "${tmp}/err")" = "${baseline}" ] || fail "zshrc の読み込みで余計な出力がある: $(cat "${tmp}/err")"
 
-echo "== git がなくても make_link.sh が成功し、何度実行しても変わらないこと"
+echo "== git がなくても install.sh が成功し、何度実行しても変わらないこと"
 mkdir "${tmp}/bin"
 # 標準のコマンドは揃っていて git だけがない PATH を作る
 ln -sf /bin/* "${tmp}/bin/"
@@ -42,8 +42,8 @@ ln -sf /usr/bin/* "${tmp}/bin/" # 同名を 1 回で渡すと失敗する ln が
 rm -f "${tmp}/bin/git"
 export HOME="${tmp}/home_without_git"
 mkdir "${HOME}"
-PATH="${tmp}/bin" bash "${root}/make_link.sh"
-output="$(PATH="${tmp}/bin" bash "${root}/make_link.sh" 2>&1)"
+PATH="${tmp}/bin" bash "${root}/install.sh"
+output="$(PATH="${tmp}/bin" bash "${root}/install.sh" 2>&1)"
 if grep -qv '^\[SKIP\]' <<< "${output}"; then fail "2回目に SKIP 以外の出力があった: ${output}"; fi
 
 echo "[OK] すべてのテストに成功"

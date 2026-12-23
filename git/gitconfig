@@ -1,4 +1,4 @@
-# make_link.sh が ~/.gitconfig から [include] で読み込む共通設定。
+# install.sh が ~/.gitconfig から [include] で読み込む共通設定。
 # ~/.gitconfig は各マシンの実ファイルなので、user.name などの個人設定は
 # `git config --global ...` でそちらに書けばこのリポジトリは汚れない。
 [core]
