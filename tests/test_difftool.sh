@@ -77,7 +77,9 @@ git commit -qam ours
 if git merge -q - >/dev/null 2>&1; then fail "競合しなかった"; fi
 cat > "${HOME}/check.vim" <<'EOF'
 call writefile([winnr('$') . ' ' . winnr() . ' ' . getline('.')], $OUT)
-diffget RE
+" macOS と同じく、バッファ名の大文字小文字を区別しない状態でも取り込めること
+set fileignorecase
+diffget 3
 wqa
 EOF
 PATH="${tmp}/bin:${PATH}" git mergetool >/dev/null
