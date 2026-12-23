@@ -1,0 +1,21 @@
+# macOS 標準の ls に bliss-dircolors の色を出させるための端末定義
+#
+# macOS の ls は基本 8 色しか指定できないが、「n 番の色」を出す文字列は端末定義から取る。
+# そこで n 番ごとに bliss の 256 色と太字・下線を割り当てた定義を作り、ls にだけ使わせる。
+# どの番号をどの種類に使うかは zshrc の LSCOLORS で指定する。
+# 色の値は https://github.com/joshjon/bliss-dircolors (MIT License) の bliss.dircolors による。
+#
+# 文字色 (setaf)                   背景色 (setab)
+#   0 (a): ディレクトリ              0 (a): ソケット、パイプ
+#   1 (b): シンボリックリンク        1 (b): 誰でも書けるディレクトリ (sticky あり)
+#   2 (c): 実行ファイル
+#   3 (d): ブロックデバイス
+#   4 (e): キャラクタデバイス
+#   5 (f): setuid
+#   6 (g): setgid
+#   7 (h): 誰でも書けるディレクトリ (sticky なし)
+bliss-ls|colors for macOS ls,
+	am, colors#8, cols#80, lines#24, pairs#64,
+	bold=\E[1m, op=\E[39;49m, sgr0=\E[m,
+	setaf=\E[%?%p1%{0}%=%t38;5;218;1%e%p1%{1}%=%t38;5;115%e%p1%{2}%=%t1%e%p1%{3}%=%t38;5;222;4%e%p1%{4}%=%t38;5;222;1%e%p1%{5}%=%t38;5;210;4%e%p1%{6}%=%t38;5;180;4%e38;5;153;1%;m,
+	setab=\E[48;5;%?%p1%{0}%=%t137%e30%;m,

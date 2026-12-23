@@ -67,6 +67,23 @@ setup_gitconfig() {
     echo "[INCLUDE] ${dst} <- ${src}"
 }
 
+# macOS 標準の ls に色を付けるための端末定義をコンパイルする (tic は macOS に標準で入っている)
+setup_ls_terminfo() {
+    local src="${DOTFILES}/zsh/bliss-ls.terminfo"
+    local dst="${HOME}/.zsh/bliss-ls.terminfo"
+
+    # コンパイル元の写しを一緒に置き、変わっていなければ何もしない
+    if cmp -s "${src}" "${dst}/source"; then
+        echo "[SKIP]   ${dst}"
+        return
+    fi
+
+    mkdir -p "${dst}"
+    /usr/bin/tic -o "${dst}" "${src}"
+    cp "${src}" "${dst}/source"
+    echo "[TIC]    ${dst} <- ${src}"
+}
+
 # 旧スクリプトが作ってしまった ~/.config/nvim/nvim を掃除する
 old_nvim_link="${HOME}/.config/nvim/nvim"
 if [ -L "${old_nvim_link}" ] && [ "$(realpath "${old_nvim_link}")" = "${DOTFILES}/nvim" ]; then
@@ -79,3 +96,4 @@ link nvim/init.lua "${HOME}/.config/nvim/init.lua"
 link zsh/zprofile  "${HOME}/.zprofile"
 link zsh/zshrc     "${HOME}/.zshrc"
 setup_gitconfig
+if [ "$(uname -s)" = "Darwin" ]; then setup_ls_terminfo; fi

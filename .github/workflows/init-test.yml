@@ -68,6 +68,9 @@ jobs:
       - name: load zshrc
         run: zsh -c 'source ./zsh/zshrc && prompt -l | grep -qw pure'
 
+      - name: test_zshrc
+        run: ./tests/test_zshrc.zsh
+
       # 設定ファイルにエラーがあれば失敗させる
       - name: check gitconfig
         run: git config -f git/gitconfig --list
