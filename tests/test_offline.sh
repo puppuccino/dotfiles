@@ -27,8 +27,9 @@ bash "${root}/make_link.sh"
 
 echo "== 対話シェルで pure が使え、余計な出力がないこと"
 # 補完ディレクトリの権限による警告は環境の問題なので、素の compinit の出力と比べる
+# (Ubuntu の /etc/zsh/zshrc も compinit を実行するので、-d で読み込まない)
 baseline="$(zsh -fic 'autoload -Uz compinit; compinit' 2>&1 </dev/null)" || true
-output="$(zsh -ic 'print -r -- "${functions_source[prompt_pure_setup]} $PROMPT"' 2>"${tmp}/err" </dev/null)"
+output="$(zsh -d -ic 'print -r -- "${functions_source[prompt_pure_setup]} $PROMPT"' 2>"${tmp}/err" </dev/null)"
 
 [[ "${output}" == *prompt_pure_state* ]] || fail "pure が有効になっていない"
 [ "$(cat "${tmp}/err")" = "${baseline}" ] || fail "zshrc の読み込みで余計な出力がある: $(cat "${tmp}/err")"
